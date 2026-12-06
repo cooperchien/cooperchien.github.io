@@ -1,0 +1,16 @@
+{
+  "repository": "https://github.com/cooperchien/arete-gate1-pilot",
+  "node": "20.11.0",
+  "codex": "0.172.0",
+  "playwright": "1.65.2",
+  "chromium": "159.0.8154.6",
+  "runner": "2.338.2",
+  "runnerLabel": "arete-gate1-windows",
+  "model": "gpt-6.2-sol",
+  "effort": "medium",
+  "networkDomains": [
+    "methena.com",
+    "api.media.atlassian.com"
+  ],
+  "jira": "https://agentichero.atlassian.net"
+}

@@ -1,0 +1,27 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://example.invalid/verifymuse/verification-request.schema.json",
+  "title":"VerifyMuseVerificationRequest",
+  "type":"object",
+  "additionalProperties":true,
+  "required":["schema_version","verification_id","jira_key","qa_mode","requested_review","claim","evidence_refs"],
+  "properties":{
+    "schema_version":{"const":"1.0"},
+    "verification_id":{"type":"string","minLength":1},
+    "jira_key":{"type":"string","minLength":1},
+    "qa_mode":{"enum":["REGRESSION","EXPLORATORY"]},
+    "test_id":{"type":["string","null"]},
+    "charter_id":{"type":["string","null"]},
+    "run_id":{"type":["string","null"]},
+    "build_id":{"type":["string","null"]},
+    "environment":{"type":["string","null"]},
+    "fixture_id":{"type":["string","null"]},
+    "execution_agent":{"type":"string"},
+    "requested_review":{"enum":["EVIDENCE_REVIEW","INDEPENDENT_REPRODUCTION","FIX_RETEST_REVIEW"]},
+    "claim":{"type":"string","minLength":1},
+    "expected_result":{"type":["string","null"]},
+    "observed_result":{"type":["string","null"]},
+    "evidence_refs":{"type":"array","items":{"type":"string"}},
+    "owner_approval_ref":{"type":["string","null"]}
+  }
+}

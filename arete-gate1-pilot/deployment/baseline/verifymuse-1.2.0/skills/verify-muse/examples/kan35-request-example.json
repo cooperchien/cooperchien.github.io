@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "verification_id": "EXAMPLE-KAN-35-REVIEW-001",
+  "jira_key": "KAN-35",
+  "qa_mode": "EXPLORATORY",
+  "test_id": "TEST-3",
+  "charter_id": null,
+  "run_id": "methena-qa-2026-10-10",
+  "build_id": null,
+  "environment": "desktop browser, build unknown",
+  "fixture_id": "synthetic academic data",
+  "execution_agent": "Muse",
+  "requested_review": "EVIDENCE_REVIEW",
+  "claim": "The SAT total 1620 passes client-side step transition without validation",
+  "expected_result": "SAT total above 1600 blocks form progress",
+  "observed_result": "Muse reports that the form advanced to the next step with 1620",
+  "evidence_refs": ["Methena shared Drive corrected October 10 evidence package"],
+  "owner_approval_ref": null
+}

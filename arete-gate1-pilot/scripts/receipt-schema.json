@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "issue": {
+      "type": "string"
+    },
+    "handoff": {
+      "type": "string",
+      "description": "Numeric original Jira comment ID"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "COMPLETED",
+        "BLOCKED",
+        "SKIPPED"
+      ]
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "CONFIRMED",
+        "FALSE_POSITIVE",
+        "INCONCLUSIVE",
+        "DUPLICATE",
+        ""
+      ]
+    },
+    "result_comment": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Numeric Jira result or existing claim comment ID"
+    },
+    "attachment_id": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Numeric Jira ID of an original verification attachment, or null for a result documented entirely in the independent Jira comment"
+    },
+    "blocker": {
+      "type": "string",
+      "description": "Actual blocker on failure, otherwise empty"
+    }
+  },
+  "required": [
+    "issue",
+    "handoff",
+    "state",
+    "verdict",
+    "result_comment",
+    "attachment_id",
+    "blocker"
+  ]
+}

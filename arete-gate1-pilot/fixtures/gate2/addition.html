@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>AreteForge addition simulation</title>
+<h1>AreteForge addition simulation</h1>
+<form>
+  <label>First integer <input name="a" type="number" step="1" required></label>
+  <label>Second integer <input name="b" type="number" step="1" required></label>
+  <button>Add</button>
+  <output aria-label="Sum"></output>
+</form>
+<script>
+  const offset = new URLSearchParams(location.search).get('offset');
+  const form = document.querySelector('form');
+  form.onsubmit = event => {
+    event.preventDefault();
+    const a = form.elements.a.valueAsNumber;
+    const b = form.elements.b.valueAsNumber;
+    form.querySelector('output').value = String(a + b + Number(offset));
+  };
+</script></html>

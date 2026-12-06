@@ -1,0 +1,82 @@
+name: Arete Gate 1
+run-name: Gate 1 · ${{ inputs.issue_key }} · handoff ${{ inputs.handoff_comment_id }}
+
+on:
+  workflow_call:
+    inputs:
+      issue_key:
+        type: string
+        required: true
+      handoff_comment_id:
+        type: string
+        required: true
+      retry_comment_id:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      issue_key:
+        description: KAN issue containing the discovery receipt
+        required: true
+        type: string
+      handoff_comment_id:
+        description: Numeric Jira ID of the original discovery completion comment
+        required: true
+        type: string
+
+      dispatched_at:
+        description: UTC time of Jira dispatch
+        required: false
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+# One dedicated runner executes jobs sequentially. Each dispatch retains its own queued job.
+
+jobs:
+  gate1:
+    if: github.repository == 'cooperchien/arete-gate1-pilot' && github.event.repository.private && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/production-v1')
+    runs-on: [self-hosted, Windows, X64, arete-gate1-windows]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record queue timing
+        continue-on-error: true
+        shell: powershell
+        env:
+          GH_JOB_TOKEN: ${{ github.token }}
+        run: |
+          $started = [DateTimeOffset]::UtcNow.ToString('o')
+          $url = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID"
+          $run = Invoke-RestMethod -Uri $url -Headers @{Authorization="Bearer $env:GH_JOB_TOKEN"}
+          "ARETE_QUEUED_AT=$($run.created_at)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ARETE_RUNNER_STARTED=$started" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Verify authorized discovery
+        shell: powershell
+        env:
+          ARETE_DISPATCHED_AT: ${{ inputs.dispatched_at }}
+          ARETE_ISSUE_KEY: ${{ inputs.issue_key }}
+          ARETE_HANDOFF_ID: ${{ inputs.handoff_comment_id }}
+          ARETE_RETRY_ID: ${{ inputs.retry_comment_id }}
+        run: |
+          $envFile = $env:GITHUB_ENV
+          try { .\scripts\Invoke-AreteGate1.ps1 } catch {
+            $reason = $_.Exception.Message
+            $reason = ($reason -replace "[\r\n]+"," ")
+            "ARETE_FAILURE_DETAIL=$reason" | Out-File -FilePath $envFile -Append -Encoding utf8
+            throw
+          }
+      - name: Report execution failure to Jira
+        if: failure() && (github.ref == 'refs/heads/main' || env.ARETE_CANDIDATE_PILOT == 'true')
+        shell: powershell
+        env:
+          ARETE_ISSUE_KEY: ${{ inputs.issue_key }}
+          ARETE_HANDOFF_ID: ${{ inputs.handoff_comment_id }}
+        run: |
+          $project = Join-Path $env:USERPROFILE 'Documents\Methena\AI QA'
+          $cli = Join-Path $project '.arete-runner-cli\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe'
+          node scripts/report-failure.mjs $cli $project

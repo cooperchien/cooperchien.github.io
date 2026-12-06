@@ -1,0 +1,25 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://example.invalid/verifymuse/verification-result.schema.json",
+  "title":"VerifyMuseVerificationResult",
+  "type":"object",
+  "additionalProperties":true,
+  "required":["schema_version","verification_id","jira_key","reviewer","verdict","verification_depth","supported_claim","missing_evidence","next_action","jira_write_status"],
+  "properties":{
+    "schema_version":{"const":"1.0"},
+    "verification_id":{"type":"string","minLength":1},
+    "jira_key":{"type":"string","minLength":1},
+    "reviewer":{"type":"string","minLength":1},
+    "verdict":{"enum":["APPROVE","APPROVE_WITH_LIMITATIONS","REVERIFY","REJECT","BLOCKED"]},
+    "verification_depth":{"enum":["EVIDENCE_REVIEW_ONLY","INDEPENDENT_EXECUTION_VERIFIED","NO_EVIDENCE_REVIEW"]},
+    "supported_claim":{"type":"string"},
+    "unsupported_claims":{"type":"array","items":{"type":"string"}},
+    "evidence_inspected":{"type":"array","items":{"type":"string"}},
+    "missing_evidence":{"type":"array","items":{"type":"string"}},
+    "requirement_status":{"enum":["ESTABLISHED","REQUIREMENT_UNKNOWN","NOT_APPLICABLE"]},
+    "engineering_triage_ready":{"type":"boolean"},
+    "next_action":{"type":"string","minLength":1},
+    "jira_write_status":{"enum":["NOT_REQUESTED","WRITTEN_AND_VERIFIED","WRITE_FAILED","PENDING_AUTHORIZATION"]},
+    "review_timestamp":{"type":["string","null"],"format":"date-time"}
+  }
+}

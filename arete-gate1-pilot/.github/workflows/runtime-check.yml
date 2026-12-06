@@ -1,0 +1,70 @@
+name: Arete verifier runtime check
+on:
+  workflow_dispatch:
+    inputs:
+      check_recovery:
+        type: boolean
+        default: false
+        description: Exercise pending synthetic Jira retry requests on the candidate
+permissions:
+  actions: read
+  contents: read
+jobs:
+  areteforge:
+    if: github.ref == 'refs/heads/simulation-addition-gate1'
+    runs-on: [self-hosted, Windows, X64, arete-gate1-windows]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Qualify AreteForge on the Windows runner
+        shell: powershell
+        run: |
+          .\tests\disposition.ps1
+          node --test tests/admission.test.mjs tests/addition.test.mjs
+          exit $LASTEXITCODE
+  recovery:
+    if: github.ref == 'refs/heads/production-v1' && inputs.check_recovery
+    uses: ./.github/workflows/recovery.yml
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Windows, X64, arete-gate1-windows]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compare runner shell and verifier headless browser
+        shell: powershell
+        run: |
+          $project = Join-Path $env:USERPROFILE 'Documents\Methena\AI QA'
+          $cli = Join-Path $project '.arete-runner-cli\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe'
+          [Net.Dns]::GetHostAddresses('methena.com') | ForEach-Object IPAddressToString
+          "Runner HTTP HEAD: $((Invoke-WebRequest -UseBasicParsing -Method Head 'https://methena.com/login/').StatusCode)"
+          $script = (Resolve-Path scripts/browser-check.cjs).Path
+          $image = Join-Path $project "reports\methena-headless-$env:GITHUB_RUN_ID.png"
+          $receipt = Join-Path $env:RUNNER_TEMP "arete-browser-$env:GITHUB_RUN_ID.txt"
+          $prompt = "Capability validation, Medium. Run node '$script' '$image' to exercise the login form using project headless Chromium. With the existing Jira connector download KAN-66 original attachment 10408, compare size with metadata and inspect the original image using view_image. Upload the captured screenshot to KAN-66 as qualification evidence, retrieve the new attachment bytes and compare SHA256 to your local capture. Return PASS plus actual IDs, sizes, hashes and what the images show only when all succeed; otherwise report the actual failure. No lifecycle mutations, desktop control, credentials or signed links in the report."
+          $ErrorActionPreference = 'Continue'
+          $prompt | & $cli -c windows.sandbox=mxc -c features.network_proxy=true -c "permissions.arete.extends=':workspace'" -c "permissions.arete.network={enabled=true,domains={'methena.com'='allow','api.media.atlassian.com'='allow'}}" -c default_permissions=arete exec --cd $project --skip-git-repo-check --model gpt-6.2-sol -c 'model_reasoning_effort="medium"' --output-last-message $receipt - *> $null
+          $rc = $LASTEXITCODE
+          $ErrorActionPreference = 'Stop'
+          if (Test-Path $receipt) { Get-Content $receipt }
+          if ($rc -or !(Test-Path $image -PathType Leaf) -or (Get-Content -Raw $receipt) -notmatch '^\s*\*{0,2}PASS\b') { throw 'Capability check failed. See verifier receipt above.' }
+          Write-Output "Screenshot bytes: $((Get-Item $image).Length)"
+  deployment:
+    if: github.ref == 'refs/heads/production-v1'
+    runs-on: [self-hosted, Windows, X64, arete-gate1-windows]
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check candidate on the registered Windows runner
+        shell: powershell
+        run: |
+          .\tests\disposition.ps1
+          node --test tests/admission.test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\deployment\verify.ps1

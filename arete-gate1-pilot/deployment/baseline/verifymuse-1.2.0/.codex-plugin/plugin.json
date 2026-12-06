@@ -1,0 +1,26 @@
+{
+  "interface": {
+    "capabilities": [
+      "Interactive"
+    ],
+    "category": "Productivity",
+    "defaultPrompt": [
+      "VerifyMuse review Jira KAN-35 using current ticket evidence and governance. Return a defensible verdict.",
+      "VerifyMuse check all Muse verification requests in KAN and summarize which need my decision.",
+      "VerifyMuse evaluate the most recent Methena QA findings for evidence quality and false positives."
+    ],
+    "developerName": "Cooper Chien",
+    "displayName": "VerifyMuse",
+    "longDescription": "Review Muse QA findings against current Jira tickets, source requirements, and real evidence. Distinguish evidence review from independent reproduction, classify false positives, and record defensible verdicts.",
+    "shortDescription": "Independent AI QA reviews"
+  },
+  "name": "verifymuse",
+  "version": "1.2.0",
+  "description": "Independent, evidence-first review of AI QA execution and Jira findings, with a reusable Methena configuration and portable verification contracts.",
+  "author": {
+    "name": "Cooper Chien",
+    "email": "kc937@cornell.edu"
+  },
+  "keywords": [],
+  "skills": "./skills"
+}

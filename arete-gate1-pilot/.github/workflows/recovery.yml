@@ -1,0 +1,49 @@
+name: Arete Gate 1 recovery
+on:
+  workflow_call:
+  schedule:
+    - cron: '2-59/5 * * * *'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: gate1-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  find:
+    runs-on: [self-hosted, Windows, X64, arete-gate1-windows]
+    outputs:
+      tickets: ${{ steps.scan.outputs.tickets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: scan
+        shell: powershell
+        env:
+          GH_JOB_TOKEN: ${{ github.token }}
+        run: |
+          $project = Join-Path $env:USERPROFILE 'Documents\Methena\AI QA'
+          $cli = Join-Path $project '.arete-runner-cli\node_modules\@openai\codex-win32-x64\vendor\x86_64-pc-windows-msvc\bin\codex.exe'
+          $tickets = node scripts/recover.mjs $cli $project scan
+          if ($LASTEXITCODE) { throw 'Could not read Jira retry requests' }
+          if ($env:GITHUB_REF -eq 'refs/heads/main') {
+            $missing = node scripts/check-stale.mjs $cli $project reconcile
+            if ($LASTEXITCODE) { throw 'Could not reconcile missing Gate 1 dispatches' }
+            $pending = @(foreach ($json in $tickets,$missing) { foreach ($item in (ConvertFrom-Json -InputObject $json)) { $item } })
+            $tickets = ConvertTo-Json -InputObject $pending -Compress
+          }
+          "tickets=$tickets" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+  recover:
+    needs: find
+    if: needs.find.outputs.tickets != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        ticket: ${{ fromJSON(needs.find.outputs.tickets) }}
+    uses: ./.github/workflows/gate1.yml
+    with:
+      issue_key: ${{ matrix.ticket.issue }}
+      handoff_comment_id: ${{ matrix.ticket.handoff }}
+      retry_comment_id: ${{ matrix.ticket.request }}

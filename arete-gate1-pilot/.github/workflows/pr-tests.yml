@@ -1,0 +1,29 @@
+name: Arete pull request tests
+on:
+  pull_request:
+    branches: [main, gate2-rd]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test disposition, admission and isolated browser fixtures
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:ARETE_BROWSER_RUNTIME = Join-Path $env:RUNNER_TEMP 'arete-pr'
+          $env:PLAYWRIGHT_BROWSERS_PATH = Join-Path $env:ARETE_BROWSER_RUNTIME 'browsers'
+          $version = (Get-Content deployment/configuration.example.json -Raw | ConvertFrom-Json).playwright
+          npm.cmd install --prefix $env:ARETE_BROWSER_RUNTIME --no-audit --no-fund --ignore-scripts "playwright@$version"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & (Join-Path $env:ARETE_BROWSER_RUNTIME 'node_modules/.bin/playwright.cmd') install chromium
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./tests/disposition.ps1
+          $tests = (Get-ChildItem tests/*.test.mjs).FullName
+          node --test @tests
+          exit $LASTEXITCODE

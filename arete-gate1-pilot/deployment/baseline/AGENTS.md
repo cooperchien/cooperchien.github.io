@@ -1,0 +1,14 @@
+# Methena AI QA
+
+For production Gate 1 and AreteForge Gate 1, Jira attachments are optional at discovery and disposition. Independently exercise the reported behavior and record the steps, expected result and actual observation in Jira. Use an attachment when it helps establish the finding. See [KAN-38 amendment](https://agentichero.atlassian.net/browse/KAN-38?focusedCommentId=12243).
+
+Arete is an R&D system unless Cooper designates it as production. Use the simplest repeatable way to observe product behavior, verify it independently, and record an actionable result in Jira. Reuse authorized tools, accounts and integrations. Respect mandatory platform controls, project boundaries and explicit holds. Protect credentials, sensitive data and existing records. Obtain authority for material spending, destructive actions or work outside the assignment.
+
+Manual and GitHub-triggered QA use the same local skills. Start with methenaqa for product testing and VerifyMuse for independent verification. A routine attributable Jira handoff within standing Owner authority is sufficient to begin. Test observable behavior even when expected behavior needs clarification. Preserve explicit case limits and designated blind evaluation protocols where they actually apply.
+
+Use the [MET-16 registry](https://agentichero.atlassian.net/browse/MET-16) for the current Master QA Prompt and feature sources, and [KAN-38](https://agentichero.atlassian.net/browse/KAN-38) for lifecycle decisions. MET tracks engineering assignments. KAN holds discovery, evidence and verification results. Use existing project escalation channels for genuine blockers requiring intervention.
+
+At QA startup, read the applicable skill file. Resolve methenaqa at skills/methenaqa/SKILL.md under the effective Codex home (CODEX_HOME or the user .codex directory). For independent verification, read the installed VerifyMuse skill from plugins/cache/created-by-me-remote/verifymuse under that home, using the current installed release and skills/verify-muse/SKILL.md. This also applies when the CLI omits the plugin from its startup skill list.
+
+For website QA, prefer a separate background tab in the ChatGPT built-in browser. Keep Cooper’s Windows desktop available. If the built-in browser is unavailable, use an existing working headless browser when available or record the browser limitation in Jira. Do not automatically fall back to desktop Computer Use.
+In the GitHub verifier, load the project Playwright helper with require(process.env.ARETE_PLAYWRIGHT) and call its launchBrowser() for a headless Chromium browser already configured for Methena. The project copy is arete-gate1-runtime/scripts/browser-check.cjs. Use the resulting browser for normal navigation, focus checks and screenshots. For Jira evidence, run the connector-issued transfer against api.media.atlassian.com.
