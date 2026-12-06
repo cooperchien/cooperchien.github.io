@@ -1,0 +1,21 @@
+name: Arete Gate 2 scheduled pickup
+on:
+  schedule:
+    - cron: '4,19,34,49 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  scan:
+    if: github.ref == 'refs/heads/main' && github.repository == 'cooperchien/arete-gate1-pilot' && github.event.repository.private
+    runs-on: [self-hosted, Windows, X64, arete-gate1-windows]
+    timeout-minutes: 3
+    permissions:
+      actions: write
+    steps:
+      - name: Ask the existing Gate 2 verifier to scan Jira
+        shell: powershell
+        env:
+          GH_JOB_TOKEN: ${{ github.token }}
+        run: |
+          $endpoint = "$env:GITHUB_API_URL/repos/$env:GITHUB_REPOSITORY/actions/workflows/runtime-check.yml/dispatches"
+          Invoke-RestMethod -Method Post -Uri $endpoint -Headers @{Authorization="Bearer $env:GH_JOB_TOKEN"} -ContentType 'application/json' -Body '{"ref":"gate2-rd"}'
